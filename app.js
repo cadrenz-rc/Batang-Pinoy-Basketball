@@ -133,16 +133,28 @@ function previewStatRow(a,b,label,metric,lowerIsBetter=false){
  const aEdge=delta>0.05,bEdge=delta<-.05;
  return `<div class="bpbl-preview-statrow"><strong${aEdge?' class="stat-edge"':''}>${previewNum(aVal)}</strong><span class="bpbl-stat-name">${label}</span><strong${bEdge?' class="stat-edge"':''}>${previewNum(bVal)}</strong></div>`;
 }
+const playoffFinalScores=new Map([
+ ['2-4',[76,65]], // Haides X Journey vs Silent Threat
+ ['9-7',[61,65]], // Sando Republika vs Fitman Hunter
+ ['11-12',[59,58]], // L2G vs Gentlemen's Club
+ ['17-18',[58,53]], // Salty Crew 35+ vs JMC Alliance 35+
+ ['16-19',[59,48]] // FRP 35+ vs Bambhorats Knights 35+
+]);
 function previewHTML(game){
  const {a,b,time,stage,group}=game,seedA=previewSeed.get(a),seedB=previewSeed.get(b);
+  const final=playoffFinalScores.get(`${a}-${b}`);
+  const scoreLabel=final?`<span class="bpbl-playoff-result-chip is-final">FINAL · ${final[0]}–${final[1]}</span>`:`<span class="bpbl-playoff-result-chip is-unreported">Result not provided</span>`;
+  const finalDetails=final?`<div class="bpbl-playoff-final-detail"><h4>November 28 · Confirmed Final</h4><div class="bpbl-final-scoreboard"><span class="${final[0]>final[1]?'winner':''}">${esc(t[a])}</span><strong>${final[0]}</strong><span class="${final[1]>final[0]?'winner':''}">${esc(t[b])}</span><strong>${final[1]}</strong></div><p>Winner: <strong>${esc(t[final[0]>final[1]?a:b])}</strong>. Official score is available; individual playoff box scores have not been provided yet.</p></div>`:`<p class="bpbl-playoff-result-pending">No verified score for this matchup was included in the latest report. The statistics below are from the regular season.</p>`;
  const [sa,sb]=[seedA,seedB].map(x=>x||{seed:'?',w:'–',l:'–'});
- return `<details class="bpbl-matchup-card" data-matchup-group="${group}"><summary aria-label="View matchup preview: ${esc(t[a])} versus ${esc(t[b])}, ${time}">
+ return `<details class="bpbl-matchup-card" data-matchup-group="${group}" data-match-status="${final?'final':'unreported'}"><summary aria-label="View matchup preview: ${esc(t[a])} versus ${esc(t[b])}, ${time}">
   <span class="bpbl-matchup-time">${time.replace(' ','&nbsp;')}<small>PACIFIC</small></span>
-  <span class="bpbl-matchup-summary-text"><span class="bpbl-matchup-division">${esc(stage)}</span><span class="bpbl-matchup-names">${esc(t[a])}<span class="bpbl-matchup-vs">vs</span>${esc(t[b])}</span></span>
-  <span class="bpbl-matchup-open-label">View Preview</span><span class="bpbl-matchup-toggle" aria-hidden="true">+</span></summary>
+  <span class="bpbl-matchup-summary-text"><span class="bpbl-matchup-division">${esc(stage)}</span><span class="bpbl-matchup-names">${esc(t[a])}<span class="bpbl-matchup-vs">vs</span>${esc(t[b])}</span>${scoreLabel}</span>
+  <span class="bpbl-matchup-open-label">${final?'Game Details':'View Preview'}</span><span class="bpbl-matchup-toggle" aria-hidden="true">+</span></summary>
   <div class="bpbl-matchup-expanded">
-   <div class="bpbl-matchup-teams"><div class="bpbl-matchup-team"><strong>#${sa.seed} ${esc(t[a])}</strong><span>${sa.w}–${sa.l} regular season</span></div><div class="bpbl-matchup-versus">VS</div><div class="bpbl-matchup-team"><strong>#${sb.seed} ${esc(t[b])}</strong><span>${sb.w}–${sb.l} regular season</span></div></div>
-   <div class="bpbl-preview-stats" role="table" aria-label="Season 9 team averages for ${esc(t[a])} versus ${esc(t[b])}">
+    ${finalDetails}
+    <div class="bpbl-matchup-teams"><div class="bpbl-matchup-team"><strong>#${sa.seed} ${esc(t[a])}</strong><span>${sa.w}–${sa.l} regular season</span></div><div class="bpbl-matchup-versus">VS</div><div class="bpbl-matchup-team"><strong>#${sb.seed} ${esc(t[b])}</strong><span>${sb.w}–${sb.l} regular season</span></div></div>
+   <div class="bpbl-preview-block-title">PRE-GAME · REGULAR SEASON COMPARISON</div>
+    <div class="bpbl-preview-stats" role="table" aria-label="Season 9 team averages for ${esc(t[a])} versus ${esc(t[b])}">
     <div class="bpbl-preview-statrow bpbl-preview-stathead" role="row"><strong>${esc(t[a])}</strong><span class="bpbl-stat-name">SEASON 9 AVERAGES</span><strong>${esc(t[b])}</strong></div>
     ${previewStatRow(a,b,'Points per game (PPG)','pts')}
     ${previewStatRow(a,b,'Opponent PPG','opp',true)}
