@@ -1,4 +1,30 @@
-(()=>{'use strict';const d=window.BPBL,t=d.teams,$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let mode='total';const catNames={4:'Points',5:'Rebounds',6:'Assists',7:'Steals',8:'Blocks',9:'3-Pointers Made'};function navigate(name){if(!$(name)||!$(name).classList.contains('view'))name='home';try{sessionStorage.setItem('bpbl-active-tab',name)}catch(e){};document.querySelectorAll('.view').forEach(e=>e.classList.toggle('active',e.id===name));document.querySelectorAll('#nav button').forEach(e=>{let on=e.dataset.page===name;e.classList.toggle('active',on);e.setAttribute('aria-current',on?'page':'false')});history.replaceState({},'','#'+name);if(typeof window.gtag==='function')window.gtag('event','bpbl_tab_view',{tab_name:name});window.scrollTo({top:0,behavior:'instant'});if(name==='awards')renderAwards()}document.querySelectorAll('[data-page],[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page||b.dataset.go)));window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)||'home'));
+(()=>{'use strict';const d=window.BPBL,t=d.teams,$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let mode='total';const catNames={4:'Points',5:'Rebounds',6:'Assists',7:'Steals',8:'Blocks',9:'3-Pointers Made'};function selectBracketSection(value){
+ const selected=['next','brackets','results','awards'].includes(value)?value:'next';
+ document.querySelectorAll('[data-bracket-tab]').forEach(button=>{
+  const active=button.dataset.bracketTab===selected;
+  button.classList.toggle('is-active',active);
+  button.setAttribute('aria-selected',String(active));
+  button.tabIndex=active?0:-1;
+ });
+ document.querySelectorAll('[data-bracket-panel]').forEach(panel=>{panel.hidden=panel.dataset.bracketPanel!==selected});
+}
+document.querySelectorAll('[data-bracket-tab]').forEach((button,i,buttons)=>{
+ button.addEventListener('click',()=>selectBracketSection(button.dataset.bracketTab));
+ button.addEventListener('keydown',e=>{
+  const shift=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:e.key==='Home'?-i:e.key==='End'?buttons.length-1-i:0;
+  if(shift){e.preventDefault();const b=buttons[(i+shift+buttons.length)%buttons.length];selectBracketSection(b.dataset.bracketTab);b.focus()}
+ });
+});
+function chooseBracketPoster(index){
+ const choices=Array.from(document.querySelectorAll('[data-bracket-choice]'));
+ const posters=Array.from(document.querySelectorAll('#bpbl-panel-brackets .bpbl-bracket-card'));
+ choices.forEach((b,i)=>{const yes=i===index;b.classList.toggle('is-active',yes);b.setAttribute('aria-pressed',String(yes))});
+ posters.forEach((poster,i)=>poster.hidden=i!==index);
+}
+document.querySelectorAll('[data-bracket-choice]').forEach(button=>button.addEventListener('click',()=>chooseBracketPoster(Number(button.dataset.bracketChoice))));
+chooseBracketPoster(0);
+selectBracketSection('next');
+function navigate(name){if(!$(name)||!$(name).classList.contains('view'))name='home';try{sessionStorage.setItem('bpbl-active-tab',name)}catch(e){};document.querySelectorAll('.view').forEach(e=>e.classList.toggle('active',e.id===name));document.querySelectorAll('#nav button').forEach(e=>{let on=e.dataset.page===name;e.classList.toggle('active',on);e.setAttribute('aria-current',on?'page':'false')});history.replaceState({},'','#'+name);if(name==='brackets')selectBracketSection('next');if(typeof window.gtag==='function')window.gtag('event','bpbl_tab_view',{tab_name:name});window.scrollTo({top:0,behavior:'instant'});if(name==='awards')renderAwards()}document.querySelectorAll('[data-page],[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page||b.dataset.go)));window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)||'home'));
 
 function renderPlayoffPicture(){
  const rows=d.standings[0];
@@ -61,7 +87,7 @@ function setupTeamStats(){
 document.querySelectorAll('[data-bracket-image]').forEach(el=>el.addEventListener('click',()=>{
  const image=$('lightbox-image'),dialog=$('lightbox');
  if(!image||!dialog)return;
- image.src=el.dataset.bracketImage;
+ image.src=(el.querySelector('img')&&el.querySelector('img').src)||el.dataset.bracketImage;
  image.alt='Full-size playoff bracket: '+el.dataset.bracketTitle;
  $('lightbox-caption').textContent=el.dataset.bracketTitle+' · BPBL Season 9 · Updated playoff bracket';
  dialog.classList.add('show');document.body.style.overflow='hidden';
@@ -221,7 +247,7 @@ function renderPlayoffSchedule(){
   dialog.classList.add('show');document.body.style.overflow='hidden';
  });
  document.querySelectorAll('[data-playoff-schedule-link]').forEach(button=>button.addEventListener('click',()=>{
-  navigate('brackets');if(filters){const all=filters.querySelector('[data-playoff-filter="all"]');if(all)all.click();}
+  navigate('brackets');selectBracketSection('results');if(filters){const all=filters.querySelector('[data-playoff-filter="all"]');if(all)all.click();}
   requestAnimationFrame(()=>{const target=$('bpbl-playoff-schedule');if(target)target.scrollIntoView({behavior:'smooth',block:'start'})});
  }));
 }

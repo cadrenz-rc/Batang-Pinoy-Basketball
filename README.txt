@@ -39,3 +39,7 @@ DATA INTEGRITY:
 - Unavailable scores, unknown players and tracking gaps are not guessed or filled with zero.
 - The other three game winners are confirmed by bracket posters, not a numerical score report.
 - These HTML pages have no live connection to iTala. Future game updates require a new website release.
+
+PLAYOFF CENTRE NAVIGATION UPDATE (Nov 29, 2026)
+The Playoff Brackets tab now contains four internal sections: Next Games (default), Brackets (one division poster at a time), Results (Nov 28 with five verified box scores and three winners-only), and Awards. The historical Nov 28 schedule poster is collapsed. All statistics, sponsor and iTala links are preserved. Bracket lightboxes now open embedded poster images; no extra JPG uploads.
+Keep CNAME in the repository for bpblhub.com.
