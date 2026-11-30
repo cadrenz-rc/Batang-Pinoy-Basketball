@@ -1,24 +1,41 @@
-BPBL HUB — NOVEMBER 28 PLAYOFF RESULTS UPDATE
+BPBL HUB — NOV 29, 2026 — iTALA CONNECT + iTALA APP PROMOTION
+=============================================================
+NEW IN THIS PACKAGE:
+- Compact dual promotion on the homepage, with links to BPBL's iTala Connect event
+  and the verified iTala app listing for iPhone/iPad.
+- iTala attribution and clickable links on Team Stats, League Leaders, Previous
+  Matchups, the Playoff Brackets tab, inside box scores, and in the footer.
+- App icon sourced from the App Store screenshot supplied by the website owner,
+  embedded inline so no extra image file upload is needed.
+- No claim that iTala officially sponsors, endorses or partners with BPBL Hub.
+- No Android app-store link, since an official listing was not verified.
 
-Includes:
-- Five confirmed Nov 28 playoff final scores from uploaded iTala Results and Standings PDF (generated Nov 28, 2026 at 11:28 PM Pacific).
-- Three scheduled matchups marked "Result not provided" — do not assume they were cancelled or unfinished.
-- Updated website homepage, showing a short playoff summary rather than old full-score and stats panels.
-- Playoff Brackets: November 28 final scores alongside all eight fixtures and expandable regular-season team/player previews.
-- Existing regular-season standings, 69 results, player stats and awards remain unchanged. No playoff box scores were provided; playoff player stats have not been fabricated.
-- Existing sponsor intro, bracket artwork, and team data remain intact.
+BPBL HUB — SEASON 9 PLAYOFF UPDATE (NOVEMBER 29, 2026)
+=========================================================
+New in this release:
+- All three updated playoff bracket posters embedded inside index.html. No extra image uploads.
+- All eight November 28 games have a confirmed advancing team.
+- Five verified November 28 finals have clickable full player box scores, sourced from the Nov 29 iTala report.
+- Three games are marked 'winner confirmed / final score and player box score pending'.
+- Both Fitman Hunter players recorded as CABAHUG are kept separate.
+- December 5 Open Division and Baliklaro 35+ semifinal matchup previews; tipoff times not yet provided.
+- December 12 Division 2 final: L2G vs Fitman Hunter.
+- Season 9 Awards & Prizes, based on the league's iTala Rules page.
+- Explicit iTala source acknowledgement.
+- Shorter mobile homepage; independent regular-season player/standings data preserved.
+- bpblhub.com CNAME included.
 
-GITHUB PAGES UPLOAD
-1. Extract the ZIP.
-2. Upload index.html, app.js, data.js, assets.js and bpbl-sponsorship-intro.mp4 to the root of cadrenz-rc/Batang-Pinoy-Basketball (overwrite the existing copies).
-3. Keep the existing CNAME file containing bpblhub.com. DO NOT delete it.
-4. Commit and refresh bpblhub.com; try a private tab or force refresh if caching delays the update.
+PUBLISHING TO GITHUB PAGES:
+1. Extract this ZIP. Do not upload the ZIP as a single file.
+2. In your repository cadrenz-rc/Batang-Pinoy-Basketball, upload the six web files from the ZIP root:
+   index.html, app.js, data.js, assets.js, bpbl-sponsorship-intro.mp4, CNAME
+3. Commit to the branch used by GitHub Pages (normally main).
+4. Once deployment finishes, refresh https://bpblhub.com/ or use an incognito window.
 
-Source results (November 28, 2026):
-Haides X Journey 76, Silent Threat 65
-Fitman Hunter 65, Sando Republika 61
-L2G 59, Gentlemen's Club 58
-Salty Crew 35+ 58, JMC Alliance 35+ 53
-FRP 35+ 59, Bambhorats Knights 35+ 48
-
-The source report contains five results and leaves out three scheduled fixtures.
+DATA INTEGRITY:
+- Regular-season player rankings, team rankings and existing game data are unchanged.
+- Playoff game statistics are distinct from regular-season averages.
+- 5 box scores were checked against player totals, team totals, and reported final scores.
+- Unavailable scores, unknown players and tracking gaps are not guessed or filled with zero.
+- The other three game winners are confirmed by bracket posters, not a numerical score report.
+- These HTML pages have no live connection to iTala. Future game updates require a new website release.

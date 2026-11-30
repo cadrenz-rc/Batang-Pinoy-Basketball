@@ -43,7 +43,7 @@ function openBox(i){if(typeof window.gtag==='function')window.gtag('event','bpbl
 const tbl=(side)=>{const rows=b.rows[side],total=b.totals[side];if(!rows.length)return '<p class="box-unavailable">Individual player statistics unavailable for this game. The official final score is shown above.</p>';const tr=(r,team)=>'<tr'+(team?' class="team-total"':'')+'>'+r.map((v,k)=>'<td'+(k?' class="num"':'')+'>'+esc(v)+'</td>').join('')+'</tr>';return '<div class="box-table-wrap"><table class="box-table"><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>tr(r,false)).join('')+(total?tr(['TEAM TOTAL',...total],true):'')+'</tbody></table></div>'};
 $('box-title').textContent=t[g[2]]+' vs '+t[g[4]];$('box-meta').textContent=g[0]+'/2026 · '+b.time+' · '+(g[1]?'Baliklaro 35+':'Open Division');$('box-score').innerHTML='<div>'+esc(t[g[2]])+' <b>'+g[3]+'</b></div><span>FINAL</span><div>'+esc(t[g[4]])+' <b>'+g[5]+'</b></div>';$('box-content').innerHTML='<h3>'+esc(t[g[2]])+'</h3>'+tbl(0)+'<h3>'+esc(t[g[4]])+'</h3>'+tbl(1)+'<p class="box-note">Source: iTala Game Box Score Book, November 23, 2026. Blank tracking is not zero. Game totals may differ from official scores.</p>';$('box-modal').classList.add('show');$('box-modal').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';$('box-close').focus()}
 function closeBox(){$('box-modal').classList.remove('show');$('box-modal').setAttribute('aria-hidden','true');document.body.style.overflow=''}$('box-close').onclick=closeBox;$('box-modal').addEventListener('click',e=>{if(e.target===$('box-modal'))closeBox()});window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('box-modal').classList.contains('show'))closeBox()});
-$('quick-stats').innerHTML=[[d.teams.length,'Teams'],[d.games.length,'Recorded results'],['10','Top league leaders'],[d.awards.length,'Award posters']].map(v=>`<div class="stat"><b>${v[0]}</b><small>${v[1]}</small></div>`).join('');$('home-standings').innerHTML=d.standings[0].slice(0,5).map(r=>`<div class="mini-row"><span class="rank">${r[0]}</span><strong>${esc(t[r[1]])}</strong><span class="win">${r[3]}–${r[4]}</span></div>`).join('');let top=d.players.slice().sort((a,b)=>b[4]-a[4])[0];$('home-leader').innerHTML=`<div class="leader-title"><span class="number">${top[4]}</span><div><strong>${esc(top[0])}</strong><small>Recorded points · ${esc(t[top[1]])}</small></div></div><button class="btn" data-go="leaders">View Top 10 Leaders</button>`;document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>navigate(b.dataset.go));renderHomeExtra();
+if($('quick-stats'))$('quick-stats').innerHTML=[[d.teams.length,'Teams'],[d.games.length,'Recorded results'],['10','Top league leaders'],[d.awards.length,'Award posters']].map(v=>`<div class="stat"><b>${v[0]}</b><small>${v[1]}</small></div>`).join('');if($('home-standings'))$('home-standings').innerHTML=d.standings[0].slice(0,5).map(r=>`<div class="mini-row"><span class="rank">${r[0]}</span><strong>${esc(t[r[1]])}</strong><span class="win">${r[3]}–${r[4]}</span></div>`).join('');let top=d.players.slice().sort((a,b)=>b[4]-a[4])[0];if($('home-leader'))$('home-leader').innerHTML=`<div class="leader-title"><span class="number">${top[4]}</span><div><strong>${esc(top[0])}</strong><small>Recorded points · ${esc(t[top[1]])}</small></div></div><button class="btn" data-go="leaders">View Top 10 Leaders</button>`;document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>navigate(b.dataset.go));renderHomeExtra();
 function setupTeamStats(){
  if (!document.getElementById('team-stats-body') || !Array.isArray(d.games) || !Array.isArray(d.standings)) return;
  const stats=d.teams.map((name,id)=>({name,id,gp:0,w:0,pf:0,pa:0,tracked:0,reb:0,ast:0,stl:0,blk:0,tpm:0}));
@@ -63,7 +63,7 @@ document.querySelectorAll('[data-bracket-image]').forEach(el=>el.addEventListene
  if(!image||!dialog)return;
  image.src=el.dataset.bracketImage;
  image.alt='Full-size playoff bracket: '+el.dataset.bracketTitle;
- $('lightbox-caption').textContent=el.dataset.bracketTitle+' · BPBL Season 9 · Playoffs begin November 28';
+ $('lightbox-caption').textContent=el.dataset.bracketTitle+' · BPBL Season 9 · Updated playoff bracket';
  dialog.classList.add('show');document.body.style.overflow='hidden';
 }));
 
@@ -72,7 +72,7 @@ document.querySelectorAll('#nov21-schedule [data-feature-game]').forEach(el=>{
  el.addEventListener('click',()=>openBox(Number(el.dataset.featureGame)));
 });
 
-// November 28, 2026 Playoff Game Day previews. Scores and player stats derive from existing Season 9 data.
+// November 28 playoff outcomes and December 5/12 previews. Comparisons derive only from regular-season data.
 const playoffSchedule=[
  {time:'12:00 PM',a:2,b:4,stage:'Open Division · Quarterfinal 2',group:'top8'},
  {time:'1:00 PM',a:3,b:6,stage:'Open Division · Quarterfinal 4',group:'top8'},
@@ -133,6 +133,8 @@ function previewStatRow(a,b,label,metric,lowerIsBetter=false){
  const aEdge=delta>0.05,bEdge=delta<-.05;
  return `<div class="bpbl-preview-statrow"><strong${aEdge?' class="stat-edge"':''}>${previewNum(aVal)}</strong><span class="bpbl-stat-name">${label}</span><strong${bEdge?' class="stat-edge"':''}>${previewNum(bVal)}</strong></div>`;
 }
+const playoffBoxScores={"2-4":{"teams":["HAIDES X JOURNEY","SILENT THREAT"],"scores":[76,65],"rows":[[["Jose Malabanan",26,11,1,1,9,2,3,0,1],["Derrick Gonzales",12,0,4,0,1,3,0,0,1],["Brent Padilla",11,4,1,0,4,0,1,1,1],["Dhino Chatlani",9,0,3,0,0,2,0,0,2],["Gliff Macalua",9,1,1,4,3,0,1,0,0],["Gel Santiago",5,1,1,0,4,1,0,1,3],["Chadley Abalos",2,1,0,0,1,0,0,0,1],["Nel Santiago",2,1,0,0,0,2,0,0,1],["Gino Coronado",0,0,0,0,3,1,0,0,0]],[["EDSON LOZADA",34,13,2,2,7,3,2,0,3],["AESER LAGUADOR",14,0,4,2,4,3,2,0,0],["DARWIN COLITA",9,4,0,1,4,3,1,0,3],["LI",4,2,0,0,5,2,0,0,0],["NAOKHEM PERALES",4,2,0,0,4,1,2,0,3],["NICO MIRANDA",0,0,0,0,1,1,1,0,0],["TYRONE ILOVINO",0,0,0,0,0,0,1,0,1]]],"totals":[[76,19,11,5,25,11,5,2,10],[65,21,6,5,25,13,9,0,10]]},"9-7":{"teams":["SANDO REPUBLIKA","FITMAN HUNTER"],"scores":[61,65],"rows":[[["Kevin Oppong",14,6,0,2,8,0,0,1,1],["JAYE RAGANIT",12,2,2,2,3,3,1,0,3],["Tristan Dela Cruz",8,0,2,2,9,1,0,0,1],["Jiego Reyes",7,2,1,0,5,3,1,1,4],["Lian Boac",6,3,0,0,3,2,0,0,0],["Roy Apigo",6,2,0,2,5,0,0,1,2],["John Boloseno",3,1,0,1,1,0,0,0,0],["Justin Liwarin",3,0,1,0,3,0,0,0,1],["James Velasco",2,1,0,0,1,1,0,0,0],["Jhed Rivera",0,0,0,0,0,0,1,0,1]],[["MELICOR",19,2,4,3,5,1,2,0,1],["CABAHUG",18,9,0,0,11,1,4,2,4],["DANUMEN",10,4,0,2,0,0,0,0,0],["KUMAR",5,2,0,1,1,0,1,1,3],["CABAHUG",4,2,0,0,1,1,0,0,0],["OGANIZA",4,1,0,2,6,1,2,0,3],["SOCO",3,0,1,0,1,0,0,0,0],["POYIKS",2,1,0,0,0,0,0,0,0]]],"totals":[[61,17,6,9,38,10,3,3,13],[65,21,5,8,25,4,9,3,11]]},"11-12":{"teams":["L2G","GENTLEMEN'S CLUB"],"scores":[59,58],"rows":[[["Keon Gonzales",19,7,1,2,4,2,2,0,3],["Andrei Balasbas",13,4,1,2,3,4,2,0,3],["Mark Pagdilao",11,1,3,0,4,0,1,0,2],["Jason Sacopla",8,2,1,1,7,0,0,0,4],["Angelo Macaraig",6,2,0,2,5,0,1,0,2],["Jeremy Liston",2,0,0,2,0,0,0,0,1],["Andrei David",0,0,0,0,1,0,0,0,0]],[["Isaac Datayan",16,2,4,0,6,1,1,0,1],["Mike Reganit",14,5,0,4,0,0,0,0,5],["Christian Bobis",12,4,0,4,5,0,0,0,1],["AJ Imperial",8,1,2,0,4,2,0,0,1],["Ralph Chong",6,3,0,0,6,1,0,0,4],["Jhonnel Ramos",2,1,0,0,3,0,0,0,1],["Daniel Wester",0,0,0,0,1,4,1,0,2]]],"totals":[[59,16,6,9,24,6,6,0,15],[58,16,6,8,25,8,2,0,15]]},"17-18":{"teams":["SALTY CREW 35+","JMC ALLIANCE 35+"],"scores":[58,53],"rows":[[["Edward Bernardino",15,0,5,0,4,0,3,1,4],["John Legaspi",14,3,1,5,8,3,1,1,2],["Paul Sadornas",12,6,0,0,2,1,1,0,1],["Reb Narra",11,3,0,5,1,4,2,0,0],["Jerric Diego",4,0,1,1,7,0,1,0,1],["Reymel Butay",2,1,0,0,2,3,1,0,1],["Emil Quimbao",0,0,0,0,1,0,0,0,1]],[["Jerome Cacho",12,3,2,0,2,2,0,0,4],["Jordan Sadsad",12,5,0,2,3,0,3,1,4],["TAMBAN",10,5,0,0,4,0,0,0,2],["Mj Buraga",6,3,0,0,4,0,2,0,4],["CEDERICK CORPUZ",4,2,0,0,3,2,1,0,1],["Jan Jofferson Uminga",4,0,1,1,3,2,1,0,0],["Jun Corpuz",3,0,1,0,1,0,0,0,0],["John Patrick Chuateco",2,1,0,0,5,1,0,2,1],["Diego Parel",0,0,0,0,6,1,0,0,1]]],"totals":[[58,13,7,11,25,11,9,2,10],[53,19,4,3,31,8,7,3,17]]},"16-19":{"teams":["FRP 35+","BAMBHORATS KNIGHTS 35+"],"scores":[59,48],"rows":[[["Gamboa John",15,7,0,1,8,0,1,0,1],["Mark Gonzalez",13,2,3,0,2,4,0,0,1],["Neil Macapinlac",12,6,0,0,4,0,1,0,1],["Xtian Ferrer",8,2,1,1,7,4,0,0,1],["Bjorn Timario",6,3,0,0,2,1,0,0,1],["Jaypee coronel",4,1,0,2,5,0,0,0,2],["Frendol Owen",1,0,0,1,3,1,1,0,2],["Nico Macapinlac",0,0,0,0,1,0,0,0,2]],[["Fernan Olivas",14,2,3,1,2,2,1,0,0],["Mark Blanco",13,5,0,3,9,0,3,0,1],["Aeser Laguador",6,1,1,1,1,0,1,0,0],["Mike Nicdao",5,2,0,1,4,0,0,0,1],["Ian mark Octavio",3,0,1,0,1,0,0,0,1],["Mj Dumpit",3,1,0,1,10,2,1,0,0],["Jeffrey bbm espiritu",2,1,0,0,0,0,0,0,1],["Rogin Garidan",2,1,0,0,1,1,0,0,0],["Rowel Manalastas",0,0,0,0,3,0,0,0,0]]],"totals":[[59,21,4,5,32,10,3,0,11],[48,13,5,7,31,5,6,0,4]]}};
+const playoffWinnersOnly=new Map([['3-6',3],['0-8',0],['1-5',1]]);
 const playoffFinalScores=new Map([
  ['2-4',[76,65]], // Haides X Journey vs Silent Threat
  ['9-7',[61,65]], // Sando Republika vs Fitman Hunter
@@ -140,20 +142,38 @@ const playoffFinalScores=new Map([
  ['17-18',[58,53]], // Salty Crew 35+ vs JMC Alliance 35+
  ['16-19',[59,48]] // FRP 35+ vs Bambhorats Knights 35+
 ]);
+
+function openPlayoffBox(key){
+ const book=playoffBoxScores[key];if(!book)return;
+ if(typeof window.gtag==='function')window.gtag('event','bpbl_playoff_box_score_open',{matchup:key});
+ const headers=['PLAYER','PTS','2PM','3PM','FTM','REB','AST','STL','BLK','PF'];
+ const row=(r,total)=>'<tr'+(total?' class="team-total"':'')+'>'+r.map((cell,i)=>'<td'+(i?' class="num"':'')+'>'+esc(cell)+'</td>').join('')+'</tr>';
+ const table=(i)=>'<h3>'+esc(book.teams[i])+'</h3><div class="box-table-wrap"><table class="box-table"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+book.rows[i].map(r=>row(r,false)).join('')+row(['TEAM TOTAL',...book.totals[i]],true)+'</tbody></table></div>';
+ $('box-title').textContent=book.teams[0]+' vs '+book.teams[1];
+ $('box-meta').textContent='November 28, 2026 · Playoffs · iTala verified box score';
+ $('box-score').innerHTML='<div>'+esc(book.teams[0])+' <b>'+book.scores[0]+'</b></div><span>FINAL</span><div>'+esc(book.teams[1])+' <b>'+book.scores[1]+'</b></div>';
+ const dup=key==='9-7'?'<p class="box-note">Fitman Hunter has two separate players recorded as CABAHUG (18 and 4 points). Their names have not yet been distinguished by iTala.</p>':'';
+ $('box-content').innerHTML=table(0)+table(1)+dup+'<p class="box-note">Source: iTala Connect Game Box Score Book, generated November 29, 2026. Playoff stats are kept separate from the regular-season leaderboard.</p>';
+ $('box-modal').classList.add('show');$('box-modal').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';$('box-close').focus();
+}
 function previewHTML(game){
- const {a,b,time,stage,group}=game,seedA=previewSeed.get(a),seedB=previewSeed.get(b);
-  const final=playoffFinalScores.get(`${a}-${b}`);
-  const scoreLabel=final?`<span class="bpbl-playoff-result-chip is-final">FINAL · ${final[0]}–${final[1]}</span>`:`<span class="bpbl-playoff-result-chip is-unreported">Result not provided</span>`;
-  const finalDetails=final?`<div class="bpbl-playoff-final-detail"><h4>November 28 · Confirmed Final</h4><div class="bpbl-final-scoreboard"><span class="${final[0]>final[1]?'winner':''}">${esc(t[a])}</span><strong>${final[0]}</strong><span class="${final[1]>final[0]?'winner':''}">${esc(t[b])}</span><strong>${final[1]}</strong></div><p>Winner: <strong>${esc(t[final[0]>final[1]?a:b])}</strong>. Official score is available; individual playoff box scores have not been provided yet.</p></div>`:`<p class="bpbl-playoff-result-pending">No verified score for this matchup was included in the latest report. The statistics below are from the regular season.</p>`;
+ const {a,b,time,stage,group,upcoming=false,date='NOV 28'}=game,seedA=previewSeed.get(a),seedB=previewSeed.get(b);
+ const key=`${a}-${b}`,final=playoffFinalScores.get(key),winnerOnly=playoffWinnersOnly.get(key);
+ const hasBox=!!playoffBoxScores[key];
+ const scoreLabel=upcoming?`<span class="bpbl-playoff-result-chip is-unreported">${esc(date)} · PREVIEW</span>`:final?`<span class="bpbl-playoff-result-chip is-final">FINAL · ${final[0]}–${final[1]}</span>`:winnerOnly!==undefined?`<span class="bpbl-playoff-result-chip is-unreported">WINNER · ${esc(t[winnerOnly])}</span>`:`<span class="bpbl-playoff-result-chip is-unreported">Result not provided</span>`;
+ const boxButton=hasBox?`<button type="button" class="bpbl-playoff-box-btn" data-playoff-box="${key}">View Full Player Box Score →</button>`:'';
+ const finalDetails=upcoming?`<div class="bpbl-playoff-final-detail"><h4>${esc(date)} · Upcoming ${group==='div2final'?'Championship Final':'Semifinal'}</h4><p>Tipoff time to be announced. The comparisons below use Season 9 regular-season data only.</p></div>`:
+ final?`<div class="bpbl-playoff-final-detail"><h4>November 28 · Confirmed Final</h4><div class="bpbl-final-scoreboard"><span class="${final[0]>final[1]?'winner':''}">${esc(t[a])}</span><strong>${final[0]}</strong><span class="${final[1]>final[0]?'winner':''}">${esc(t[b])}</span><strong>${final[1]}</strong></div><p>Advancing: <strong>${esc(t[final[0]>final[1]?a:b])}</strong>. ${hasBox?'Full player statistics available below.':'Player box score pending.'}</p>${boxButton}</div>`:
+ winnerOnly!==undefined?`<div class="bpbl-playoff-final-detail"><h4>November 28 · Winner Confirmed</h4><p><strong>${esc(t[winnerOnly])}</strong> advances. Official final score and player box score have not yet been supplied; neither is estimated.</p></div>`:`<p class="bpbl-playoff-result-pending">No verified final score or winner has been provided for this matchup.</p>`;
  const [sa,sb]=[seedA,seedB].map(x=>x||{seed:'?',w:'–',l:'–'});
- return `<details class="bpbl-matchup-card" data-matchup-group="${group}" data-match-status="${final?'final':'unreported'}"><summary aria-label="View matchup preview: ${esc(t[a])} versus ${esc(t[b])}, ${time}">
-  <span class="bpbl-matchup-time">${time.replace(' ','&nbsp;')}<small>PACIFIC</small></span>
+ return `<details class="bpbl-matchup-card" data-matchup-group="${group}" data-match-status="${upcoming?'upcoming':final?'final':winnerOnly!==undefined?'confirmed':'unreported'}"><summary aria-label="View matchup preview: ${esc(t[a])} versus ${esc(t[b])}, ${upcoming?date:time}">
+  <span class="bpbl-matchup-time">${upcoming?esc(date):time.replace(' ','&nbsp;')}<small>${upcoming?'TIME TBA':'PACIFIC'}</small></span>
   <span class="bpbl-matchup-summary-text"><span class="bpbl-matchup-division">${esc(stage)}</span><span class="bpbl-matchup-names">${esc(t[a])}<span class="bpbl-matchup-vs">vs</span>${esc(t[b])}</span>${scoreLabel}</span>
-  <span class="bpbl-matchup-open-label">${final?'Game Details':'View Preview'}</span><span class="bpbl-matchup-toggle" aria-hidden="true">+</span></summary>
+  <span class="bpbl-matchup-open-label">${upcoming?'View Preview':final?'Game Details':winnerOnly!==undefined?'Winner & Preview':'View Preview'}</span><span class="bpbl-matchup-toggle" aria-hidden="true">+</span></summary>
   <div class="bpbl-matchup-expanded">
     ${finalDetails}
     <div class="bpbl-matchup-teams"><div class="bpbl-matchup-team"><strong>#${sa.seed} ${esc(t[a])}</strong><span>${sa.w}–${sa.l} regular season</span></div><div class="bpbl-matchup-versus">VS</div><div class="bpbl-matchup-team"><strong>#${sb.seed} ${esc(t[b])}</strong><span>${sb.w}–${sb.l} regular season</span></div></div>
-   <div class="bpbl-preview-block-title">PRE-GAME · REGULAR SEASON COMPARISON</div>
+   <div class="bpbl-preview-block-title">REGULAR-SEASON STAT COMPARISON</div>
     <div class="bpbl-preview-stats" role="table" aria-label="Season 9 team averages for ${esc(t[a])} versus ${esc(t[b])}">
     <div class="bpbl-preview-statrow bpbl-preview-stathead" role="row"><strong>${esc(t[a])}</strong><span class="bpbl-stat-name">SEASON 9 AVERAGES</span><strong>${esc(t[b])}</strong></div>
     ${previewStatRow(a,b,'Points per game (PPG)','pts')}
@@ -165,7 +185,7 @@ function previewHTML(game){
     ${previewStatRow(a,b,'Blocks / game*','blk')}
     ${previewStatRow(a,b,'Made 3s / game*','tpm')}
    </div>
-   <div class="bpbl-preview-block-title">Players to Watch · Per Game</div>
+   <div class="bpbl-preview-block-title">Players to Watch · Per Game (Regular Season)</div>
    <div class="bpbl-preview-watch"><div class="bpbl-preview-playercard"><strong>${esc(t[a])}</strong>${previewPlayerCell(a,'Leading scorer','ppg')}${previewPlayerCell(a,'Leading rebounder','rpg')}${previewPlayerCell(a,'Leading playmaker','apg')}</div><div class="bpbl-preview-playercard"><strong>${esc(t[b])}</strong>${previewPlayerCell(b,'Leading scorer','ppg')}${previewPlayerCell(b,'Leading rebounder','rpg')}${previewPlayerCell(b,'Leading playmaker','apg')}</div></div>
    <div class="bpbl-preview-block-title">Previous Meeting</div><div class="bpbl-preview-h2h">${previewMeeting(a,b)}</div>
    <div class="bpbl-preview-block-title">Recent Form · Last 3 Results</div><div class="bpbl-preview-match-history"><div class="bpbl-preview-history-card"><strong>${esc(t[a])}</strong>${previewRecent(a)}</div><div class="bpbl-preview-history-card"><strong>${esc(t[b])}</strong>${previewRecent(b)}</div></div>
@@ -178,6 +198,18 @@ function renderPlayoffSchedule(){
  list.innerHTML=playoffSchedule.map(previewHTML).join('');
  const cards=Array.from(list.querySelectorAll('details.bpbl-matchup-card'));
  cards.forEach(card=>card.addEventListener('toggle',()=>{if(card.open){cards.forEach(other=>{if(other!==card)other.open=false});if(typeof window.gtag==='function')window.gtag('event','bpbl_matchup_preview_open',{matchup:card.querySelector('.bpbl-matchup-names').textContent})}}));
+ const nextRound=[
+  {a:0,b:3,time:'TBA',stage:'Open Division · Semifinal 1',group:'top8',upcoming:true,date:'DEC 5'},
+  {a:1,b:2,time:'TBA',stage:'Open Division · Semifinal 2',group:'top8',upcoming:true,date:'DEC 5'},
+  {a:15,b:17,time:'TBA',stage:'Baliklaro 35+ · Semifinal 1',group:'35plus',upcoming:true,date:'DEC 5'},
+  {a:14,b:16,time:'TBA',stage:'Baliklaro 35+ · Semifinal 2',group:'35plus',upcoming:true,date:'DEC 5'}
+ ];
+ const nextEl=$('bpbl-next-round-matchups');if(nextEl)nextEl.innerHTML=nextRound.map(previewHTML).join('');
+ const finalEl=$('bpbl-div2-final-matchup');if(finalEl)finalEl.innerHTML=previewHTML({a:11,b:7,time:'TBA',stage:'Division 2 · Championship Final',group:'div2final',upcoming:true,date:'DEC 12'});
+ const allCards=Array.from(document.querySelectorAll('#bpbl-next-round-matchups details.bpbl-matchup-card,#bpbl-div2-final-matchup details.bpbl-matchup-card,#bpbl-playoff-matchups details.bpbl-matchup-card'));
+ allCards.forEach(card=>card.addEventListener('toggle',()=>{if(card.open)allCards.forEach(other=>{if(other!==card)other.open=false})}));
+ document.querySelectorAll('[data-playoff-box]').forEach(btn=>btn.addEventListener('click',()=>openPlayoffBox(btn.dataset.playoffBox)));
+ document.querySelectorAll('[data-next-round-link]').forEach(btn=>btn.addEventListener('click',()=>{navigate('brackets');requestAnimationFrame(()=>{$('bpbl-next-round').scrollIntoView({behavior:'smooth',block:'start'})})}));
  const filters=$('bpbl-schedule-filters');if(filters)filters.querySelectorAll('button[data-playoff-filter]').forEach(button=>button.addEventListener('click',()=>{
   const value=button.dataset.playoffFilter;filters.querySelectorAll('button').forEach(b=>{const selected=b===button;b.classList.toggle('is-active',selected);b.setAttribute('aria-pressed',String(selected))});
   cards.forEach(card=>{card.open=false;card.hidden=value!=='all'&&card.dataset.matchupGroup!==value});
