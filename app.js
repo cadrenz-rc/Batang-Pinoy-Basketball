@@ -71,16 +71,36 @@ $('box-title').textContent=t[g[2]]+' vs '+t[g[4]];$('box-meta').textContent=g[0]
 function closeBox(){$('box-modal').classList.remove('show');$('box-modal').setAttribute('aria-hidden','true');document.body.style.overflow=''}$('box-close').onclick=closeBox;$('box-modal').addEventListener('click',e=>{if(e.target===$('box-modal'))closeBox()});window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('box-modal').classList.contains('show'))closeBox()});
 if($('quick-stats'))$('quick-stats').innerHTML=[[d.teams.length,'Teams'],[d.games.length,'Recorded results'],['10','Top league leaders'],[d.awards.length,'Award posters']].map(v=>`<div class="stat"><b>${v[0]}</b><small>${v[1]}</small></div>`).join('');if($('home-standings'))$('home-standings').innerHTML=d.standings[0].slice(0,5).map(r=>`<div class="mini-row"><span class="rank">${r[0]}</span><strong>${esc(t[r[1]])}</strong><span class="win">${r[3]}–${r[4]}</span></div>`).join('');let top=d.players.slice().sort((a,b)=>b[4]-a[4])[0];if($('home-leader'))$('home-leader').innerHTML=`<div class="leader-title"><span class="number">${top[4]}</span><div><strong>${esc(top[0])}</strong><small>Recorded points · ${esc(t[top[1]])}</small></div></div><button class="btn" data-go="leaders">View Top 10 Leaders</button>`;document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>navigate(b.dataset.go));renderHomeExtra();
 function setupTeamStats(){
- if (!document.getElementById('team-stats-body') || !Array.isArray(d.games) || !Array.isArray(d.standings)) return;
+ if (!document.getElementById('team-stats-body') || !Array.isArray(d.games) || !Array.isArray(d.standings) || !Array.isArray(d.players)) return;
  const stats=d.teams.map((name,id)=>({name,id,gp:0,w:0,pf:0,pa:0,tracked:0,reb:0,ast:0,stl:0,blk:0,tpm:0}));
  d.games.forEach((g,i)=>{const box=d.boxScores[i];[[g[2],g[3],g[5],0],[g[4],g[5],g[3],1]].forEach(([id,pts,opp,side])=>{let x=stats[id];x.gp++;x.pf+=pts;x.pa+=opp;if(pts>opp)x.w++;const total=box&&box.totals&&box.totals[side];if(Array.isArray(total)&&total.length>=9){x.tracked++;x.tpm+=Number(total[2]||0);x.reb+=Number(total[4]||0);x.ast+=Number(total[5]||0);x.stl+=Number(total[6]||0);x.blk+=Number(total[7]||0)}})});
  const avg=(x,k)=>x.tracked?(x[k]/x.tracked).toFixed(1):'—';
  const percent=x=>x.gp?(100*x.w/x.gp).toFixed(1)+'%':'—';
  const metric=(x,k)=>({ppg:x.pf/x.gp,opp:-x.pa/x.gp,margin:(x.pf-x.pa)/x.gp,reb:x.tracked?x.reb/x.tracked:-1,ast:x.tracked?x.ast/x.tracked:-1,stl:x.tracked?x.stl/x.tracked:-1,blk:x.tracked?x.blk/x.tracked:-1,tpm:x.tracked?x.tpm/x.tracked:-1,pct:x.w/x.gp})[k];
- function render(){const div=Number($('team-stat-div').value),sort=$('team-stat-sort').value;const divTeams=new Set(d.standings[div].map(r=>r[1]));const rows=stats.filter(x=>divTeams.has(x.id)).sort((a,b)=>metric(b,sort)-metric(a,sort)||b.w-a.w||a.name.localeCompare(b.name));$('team-stats-body').innerHTML=rows.map((x,i)=>`<tr><td class="highlight">${i+1}</td><td><strong>${esc(x.name)}</strong></td><td class="num">${x.gp}</td><td class="num">${percent(x)}</td><td class="num">${(x.pf/x.gp).toFixed(1)}</td><td class="num">${(x.pa/x.gp).toFixed(1)}</td><td class="num">${((x.pf-x.pa)/x.gp).toFixed(1)}</td><td class="num">${avg(x,'reb')}</td><td class="num">${avg(x,'ast')}</td><td class="num">${avg(x,'stl')}</td><td class="num">${avg(x,'blk')}</td><td class="num">${avg(x,'tpm')}</td></tr>`).join('')}
- function compare(){let a=stats[Number($('compare-a').value)],b=stats[Number($('compare-b').value)];$('team-compare').innerHTML=[a,b].map(x=>`<div class="panel"><h3>${esc(x.name)}</h3>${[['Record',x.w+'–'+(x.gp-x.w)],['Games',x.gp],['Win rate',percent(x)],['Points/game',(x.pf/x.gp).toFixed(1)],['Opponent points/game',(x.pa/x.gp).toFixed(1)],['Scoring margin/game',((x.pf-x.pa)/x.gp).toFixed(1)],['Rebounds/tracked game',avg(x,'reb')],['Assists/tracked game',avg(x,'ast')],['Steals/tracked game',avg(x,'stl')],['Blocks/tracked game',avg(x,'blk')],['3PM/tracked game',avg(x,'tpm')]].map(([label,val])=>`<div class="mini-row"><span>${label}</span><strong>${val}</strong></div>`).join('')}</div>`).join('')}
- for(const id of ['compare-a','compare-b'])$(id).innerHTML=stats.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('compare-a').value='0';$('compare-b').value='1';
- $('team-stat-div').onchange=render;$('team-stat-sort').onchange=render;$('compare-a').onchange=compare;$('compare-b').onchange=compare;render();compare();
+ const dialog=$('team-roster-dialog');
+ const safeAvg=(p,k)=>p[3]?(Number(p[k])/p[3]).toFixed(1):'—';
+ const playerCards=players=>players.map(p=>`<article class="team-roster-player"><div class="team-roster-player-head"><strong>${esc(p[0])}</strong><small>${p[3]} ${p[3]===1?'game':'games'} with stats</small></div><div class="team-roster-metrics">${[['PPG',4],['RPG',5],['APG',6],['SPG',7],['3PM/G',9]].map(([label,k])=>`<div><span>${label}</span><strong>${safeAvg(p,k)}</strong></div>`).join('')}</div></article>`).join('');
+ function openRoster(id){
+  const team=stats[id];if(!team||!dialog)return;
+  const players=d.players.filter(p=>p[1]===id).sort((a,b)=>(Number(b[4])/b[3])-(Number(a[4])/a[3])||Number(b[4])-Number(a[4])||a[0].localeCompare(b[0]));
+  $('team-roster-heading').textContent=team.name;
+  $('team-roster-summary').textContent=`${players.length} recorded player ${players.length===1?'entry':'entries'} · ${team.w}–${team.gp-team.w} regular-season record · Sorted by points per game`;
+  $('team-roster-list').innerHTML=players.length?playerCards(players):'<p class="empty">No player box scores have been recorded for this team.</p>';
+  if(dialog.open)dialog.close();
+  if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+ }
+ function render(){
+  const div=Number($('team-stat-div').value),sort=$('team-stat-sort').value;
+  const divTeams=new Set(d.standings[div].map(r=>r[1]));
+  const rows=stats.filter(x=>divTeams.has(x.id)).sort((a,b)=>metric(b,sort)-metric(a,sort)||b.w-a.w||a.name.localeCompare(b.name));
+  $('team-stats-body').innerHTML=rows.map((x,i)=>`<tr><td class="highlight">${i+1}</td><td><button type="button" class="team-roster-trigger" data-team-roster-id="${x.id}" aria-label="View players for ${esc(x.name)}"><span>${esc(x.name)}</span><span class="team-roster-arrow" aria-hidden="true">›</span></button></td><td class="num">${x.gp}</td><td class="num">${percent(x)}</td><td class="num">${(x.pf/x.gp).toFixed(1)}</td><td class="num">${(x.pa/x.gp).toFixed(1)}</td><td class="num">${((x.pf-x.pa)/x.gp).toFixed(1)}</td><td class="num">${avg(x,'reb')}</td><td class="num">${avg(x,'ast')}</td><td class="num">${avg(x,'stl')}</td><td class="num">${avg(x,'blk')}</td><td class="num">${avg(x,'tpm')}</td></tr>`).join('');
+  $('team-stats-body').querySelectorAll('[data-team-roster-id]').forEach(button=>button.addEventListener('click',()=>openRoster(Number(button.dataset.teamRosterId))));
+ }
+ const closeButton=$('team-roster-close');if(closeButton)closeButton.addEventListener('click',()=>dialog.close());
+ if(dialog)dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
+ $('team-stat-div').onchange=render;
+ $('team-stat-sort').onchange=render;
+ render();
 }
 
 // All playoff bracket previews open the existing full-poster lightbox.
@@ -191,12 +211,12 @@ function previewHTML(game){
  const hasBox=!!playoffBoxScores[key];
  const scoreLabel=upcoming?`<span class="bpbl-playoff-result-chip is-unreported">${esc(date)} · PREVIEW</span>`:final?`<span class="bpbl-playoff-result-chip is-final">FINAL · ${final[0]}–${final[1]}</span>`:winnerOnly!==undefined?`<span class="bpbl-playoff-result-chip is-unreported">WINNER · ${esc(t[winnerOnly])}</span>`:`<span class="bpbl-playoff-result-chip is-unreported">Result not provided</span>`;
  const boxButton=hasBox?`<button type="button" class="bpbl-playoff-box-btn" data-playoff-box="${key}">View Full Player Box Score →</button>`:'';
- const finalDetails=upcoming?`<div class="bpbl-playoff-final-detail"><h4>${esc(date)} · Upcoming ${group==='div2final'?'Championship Final':'Semifinal'}</h4><p>Tipoff time to be announced. The comparisons below use Season 9 regular-season data only.</p></div>`:
+ const finalDetails=upcoming?`<div class="bpbl-playoff-final-detail"><h4>${esc(date)} · Upcoming ${group==='div2final'?'Championship Final':'Semifinal'}</h4><p>${time==='TBA'?'Tipoff time to be announced.':`Tipoff: ${esc(time)} Pacific · Middle School Gym.`} The comparisons below use Season 9 regular-season data only.</p></div>`:
  final?`<div class="bpbl-playoff-final-detail"><h4>November 28 · Confirmed Final</h4><div class="bpbl-final-scoreboard"><span class="${final[0]>final[1]?'winner':''}">${esc(t[a])}</span><strong>${final[0]}</strong><span class="${final[1]>final[0]?'winner':''}">${esc(t[b])}</span><strong>${final[1]}</strong></div><p>Advancing: <strong>${esc(t[final[0]>final[1]?a:b])}</strong>. ${hasBox?'Full player statistics available below.':'Player box score pending.'}</p>${boxButton}</div>`:
  winnerOnly!==undefined?`<div class="bpbl-playoff-final-detail"><h4>November 28 · Winner Confirmed</h4><p><strong>${esc(t[winnerOnly])}</strong> advances. Official final score and player box score have not yet been supplied; neither is estimated.</p></div>`:`<p class="bpbl-playoff-result-pending">No verified final score or winner has been provided for this matchup.</p>`;
  const [sa,sb]=[seedA,seedB].map(x=>x||{seed:'?',w:'–',l:'–'});
- return `<details class="bpbl-matchup-card" data-matchup-group="${group}" data-match-status="${upcoming?'upcoming':final?'final':winnerOnly!==undefined?'confirmed':'unreported'}"><summary aria-label="View matchup preview: ${esc(t[a])} versus ${esc(t[b])}, ${upcoming?date:time}">
-  <span class="bpbl-matchup-time">${upcoming?esc(date):time.replace(' ','&nbsp;')}<small>${upcoming?'TIME TBA':'PACIFIC'}</small></span>
+ return `<details class="bpbl-matchup-card" data-matchup-group="${group}" data-match-status="${upcoming?'upcoming':final?'final':winnerOnly!==undefined?'confirmed':'unreported'}"><summary aria-label="View matchup preview: ${esc(t[a])} versus ${esc(t[b])}, ${upcoming?date+' '+time:time}">
+  <span class="bpbl-matchup-time">${upcoming&&time==='TBA'?esc(date):time.replace(' ','&nbsp;')}<small>${upcoming&&time==='TBA'?'TIME TBA':'PACIFIC'}</small></span>
   <span class="bpbl-matchup-summary-text"><span class="bpbl-matchup-division">${esc(stage)}</span><span class="bpbl-matchup-names">${esc(t[a])}<span class="bpbl-matchup-vs">vs</span>${esc(t[b])}</span>${scoreLabel}</span>
   <span class="bpbl-matchup-open-label">${upcoming?'View Preview':final?'Game Details':winnerOnly!==undefined?'Winner & Preview':'View Preview'}</span><span class="bpbl-matchup-toggle" aria-hidden="true">+</span></summary>
   <div class="bpbl-matchup-expanded">
@@ -228,10 +248,10 @@ function renderPlayoffSchedule(){
  const cards=Array.from(list.querySelectorAll('details.bpbl-matchup-card'));
  cards.forEach(card=>card.addEventListener('toggle',()=>{if(card.open){cards.forEach(other=>{if(other!==card)other.open=false});if(typeof window.gtag==='function')window.gtag('event','bpbl_matchup_preview_open',{matchup:card.querySelector('.bpbl-matchup-names').textContent})}}));
  const nextRound=[
-  {a:0,b:3,time:'TBA',stage:'Open Division · Semifinal 1',group:'top8',upcoming:true,date:'DEC 5'},
-  {a:1,b:2,time:'TBA',stage:'Open Division · Semifinal 2',group:'top8',upcoming:true,date:'DEC 5'},
-  {a:15,b:17,time:'TBA',stage:'Baliklaro 35+ · Semifinal 1',group:'35plus',upcoming:true,date:'DEC 5'},
-  {a:14,b:16,time:'TBA',stage:'Baliklaro 35+ · Semifinal 2',group:'35plus',upcoming:true,date:'DEC 5'}
+  {a:15,b:17,time:'2:00 PM',stage:'Baliklaro 35+ · Semifinal 1',group:'35plus',upcoming:true,date:'DEC 5'},
+  {a:14,b:16,time:'3:00 PM',stage:'Baliklaro 35+ · Semifinal 2',group:'35plus',upcoming:true,date:'DEC 5'},
+  {a:2,b:1,time:'4:00 PM',stage:'Open Division · Semifinal 1',group:'top8',upcoming:true,date:'DEC 5'},
+  {a:0,b:3,time:'5:00 PM',stage:'Open Division · Semifinal 2',group:'top8',upcoming:true,date:'DEC 5'}
  ];
  const nextEl=$('bpbl-next-round-matchups');if(nextEl)nextEl.innerHTML=nextRound.map(previewHTML).join('');
  const finalEl=$('bpbl-div2-final-matchup');if(finalEl)finalEl.innerHTML=previewHTML({a:11,b:7,time:'TBA',stage:'Division 2 · Championship Final',group:'div2final',upcoming:true,date:'DEC 12'});

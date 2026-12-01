@@ -1,3 +1,22 @@
+BPBL HUB — TEAM STATS: CLICK TEAM TO VIEW PLAYERS (NOV 30, 2026)
+===================================================================
+- Removed the Team Comparison selectors and side-by-side panel from Team Stats.
+- Each team name in the Team Statistics table is now clickable.
+- Selecting a team opens a mobile-friendly player view with the recorded
+  regular-season player entries for that team, sorted by points per game.
+- Each player shows PPG, RPG, APG, SPG, and 3-pointers made per game.
+- GP is labeled as games with recorded player statistics; the player list is
+  not a guaranteed complete or currently active roster.
+- Open Division and Baliklaro 35+ rosters are kept separate.
+- The official December 5 semifinal schedule was also added to Next Games, with
+  confirmed tipoffs: 2 PM Bisdak vs Salty Crew 35+, 3 PM Pipers 35+ vs FRP 35+,
+  4 PM Haides X Journey vs JMC Alliance, and 5 PM Bambhorats vs Wild Tribe.
+  The user-supplied schedule poster is viewable by expanding the poster control.
+- No regular-season scores, standings, game totals, playoff results, box scores,
+  award posters, sponsorship material, or domain settings were changed.
+- This is a complete GitHub Pages update: upload all six web files to your
+  repository, keeping the CNAME file for bpblhub.com.
+
 BPBL HUB — NOVEMBER 30, 2026 — ALL EIGHT NOVEMBER 28 PLAYOFF SCORES
 ================================================================
 This update adds the remaining three final scores supplied in the iTala Connect
