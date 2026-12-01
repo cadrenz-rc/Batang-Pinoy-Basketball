@@ -1,3 +1,17 @@
+BPBL HUB — NOVEMBER 30, 2026 — ALL EIGHT NOVEMBER 28 PLAYOFF SCORES
+================================================================
+This update adds the remaining three final scores supplied in the iTala Connect
+Approved-games screenshot, without inventing player box scores:
+- Wild Tribe 72–67 Pipers
+- Bambhorats Knights 99–60 Slytherin
+- JMC Alliance 81–77 Epic Grill Silogs
+
+All eight November 28 matchups now display FINAL scores in Playoff Centre >
+Results. Only five existing games provide a View Full Player Box Score button.
+The three games listed above show Player box score pending instead.
+December 5 semifinal previews and December 12 Division 2 finalists are unchanged.
+Regular-season and playoff player statistics remain separate.
+
 BPBL HUB — NOV 29, 2026 — iTALA CONNECT + iTALA APP PROMOTION
 =============================================================
 NEW IN THIS PACKAGE:
@@ -16,7 +30,7 @@ New in this release:
 - All three updated playoff bracket posters embedded inside index.html. No extra image uploads.
 - All eight November 28 games have a confirmed advancing team.
 - Five verified November 28 finals have clickable full player box scores, sourced from the Nov 29 iTala report.
-- Three games are marked 'winner confirmed / final score and player box score pending'.
+- All eight games have final scores; three player box scores are still pending.
 - Both Fitman Hunter players recorded as CABAHUG are kept separate.
 - December 5 Open Division and Baliklaro 35+ semifinal matchup previews; tipoff times not yet provided.
 - December 12 Division 2 final: L2G vs Fitman Hunter.
@@ -37,9 +51,9 @@ DATA INTEGRITY:
 - Playoff game statistics are distinct from regular-season averages.
 - 5 box scores were checked against player totals, team totals, and reported final scores.
 - Unavailable scores, unknown players and tracking gaps are not guessed or filled with zero.
-- The other three game winners are confirmed by bracket posters, not a numerical score report.
+- The other three final scores are sourced from the November 28 iTala Connect Approved-games screenshot; player data is not yet available.
 - These HTML pages have no live connection to iTala. Future game updates require a new website release.
 
 PLAYOFF CENTRE NAVIGATION UPDATE (Nov 29, 2026)
-The Playoff Brackets tab now contains four internal sections: Next Games (default), Brackets (one division poster at a time), Results (Nov 28 with five verified box scores and three winners-only), and Awards. The historical Nov 28 schedule poster is collapsed. All statistics, sponsor and iTala links are preserved. Bracket lightboxes now open embedded poster images; no extra JPG uploads.
+The Playoff Brackets tab now contains four internal sections: Next Games (default), Brackets (one division poster at a time), Results (Nov 28 with all eight final scores and five clickable box scores), and Awards. The historical Nov 28 schedule poster is collapsed. All statistics, sponsor and iTala links are preserved. Bracket lightboxes now open embedded poster images; no extra JPG uploads.
 Keep CNAME in the repository for bpblhub.com.
