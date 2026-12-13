@@ -720,7 +720,7 @@ gtag('config', 'G-CDZZLDRLK7', {send_page_view: true});
  video.addEventListener('error',()=>{document.querySelector('.bpbl-welcome-note').textContent='Video could not load. You can enter BPBL now.';});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close();});
  let seen=false;try{seen=sessionStorage.getItem(key)==='1'}catch(e){}
- if(seen)open.hidden=false;else show();
+ open.hidden=false; // Intro video no longer auto-plays; visitors can open it from Contact & Sponsorship.
 })();
 </script><script>
 (function(){
