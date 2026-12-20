@@ -805,6 +805,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
 </script>
 <style id="bpbl-simplify-css">
 #nav{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}
+nav a[href$="finals.html"]{display:none!important}
 #nav>button{flex:none;text-align:center}
 #bpbl-season9-subnav{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 4px}
 #bpbl-season9-subnav[hidden]{display:none}
@@ -860,6 +861,11 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
      }
    }
  },true);
+ function killFinalsLink(){document.querySelectorAll('nav a[href$="finals.html"]').forEach(function(a){a.remove();});}
+ killFinalsLink();
+ var finalsObserver=new MutationObserver(killFinalsLink);
+ finalsObserver.observe(document.documentElement,{childList:true,subtree:true});
+ window.addEventListener('load',function(){setTimeout(function(){killFinalsLink();finalsObserver.disconnect();},2000);});
  function fromHash(){var id=location.hash.slice(1);if(id)show(id,false);}
  window.addEventListener('load',function(){setTimeout(fromHash,50);});
  window.addEventListener('hashchange',fromHash);
